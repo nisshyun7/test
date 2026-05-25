@@ -1,0 +1,120 @@
+!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교육용 시각적 뽀모도로 타이머</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .progress-circle {
+            transition: stroke-dashoffset 1s linear;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-black flex items-center justify-center min-h-screen p-4 transition-colors duration-300">
+
+    <div class="bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-xl w-full max-w-md text-center transition-colors duration-300">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-slate-800 dark:text-white">집중 뽀모도로</h1>
+            <button id="themeToggle" class="p-2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-yellow-400 transition">
+                ☀️/🌙
+            </button>
+        </div>
+
+        <div class="mb-8">
+            <label class="block text-sm text-slate-500 dark:text-slate-400 mb-2">시간 설정 (분)</label>
+            <input type="number" id="timeInput" value="25" min="1" max="60" 
+                   class="w-24 p-2 border border-slate-300 dark:border-slate-600 rounded-lg text-center text-xl font-mono bg-transparent dark:text-white">
+        </div>
+
+        <div class="relative w-64 h-64 mx-auto mb-8">
+            <svg class="w-full h-full transform -rotate-90">
+                <circle cx="128" cy="128" r="120" stroke="currentColor" stroke-width="8" 
+                        fill="transparent" class="text-slate-200 dark:text-slate-800" />
+                <circle id="progressRing" cx="128" cy="128" r="120" stroke="currentColor" stroke-width="8" 
+                        fill="transparent" stroke-dasharray="754" stroke-dashoffset="0" 
+                        class="text-blue-500 progress-circle" stroke-linecap="round" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="timerDisplay" class="text-5xl font-bold font-mono text-slate-700 dark:text-white">25:00</span>
+            </div>
+        </div>
+
+        <div class="flex gap-4 justify-center">
+            <button id="startBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-bold transition">시작</button>
+            <button id="resetBtn" class="bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 px-8 py-3 rounded-full font-bold transition">초기화</button>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 25 * 60;
+        let totalTime = 25 * 60;
+        let timerId = null;
+        const circumference = 2 * Math.PI * 120; // 754
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timeInput = document.getElementById('timeInput');
+        const progressRing = document.getElementById('progressRing');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const themeToggle = document.getElementById('themeToggle');
+
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            const offset = circumference - (timeLeft / totalTime) * circumference;
+            progressRing.style.strokeDashoffset = offset;
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+                startBtn.textContent = '시작';
+            } else {
+                totalTime = parseInt(timeInput.value) * 60;
+                timeLeft = totalTime;
+                startBtn.textContent = '일시정지';
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(timerId);
+                        timerId = null;
+                        alert('시간이 종료되었습니다!');
+                        startBtn.textContent = '시작';
+                    }
+                }, 1000);
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            clearInterval(timerId);
+            timerId = null;
+            timeLeft = parseInt(timeInput.value) * 60;
+            totalTime = timeLeft;
+            updateDisplay();
+            startBtn.textContent = '시작';
+        });
+
+        timeInput.addEventListener('change', () => {
+            timeLeft = parseInt(timeInput.value) * 60;
+            totalTime = timeLeft;
+            updateDisplay();
+        });
+
+        updateDisplay();
+    </script>
+</body>
+</html>
